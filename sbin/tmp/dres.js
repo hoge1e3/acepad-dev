@@ -1,5 +1,5 @@
 #!run
-let max=60,cur=45;
+let max=60,cur=14;
 export async function main(){
   return (max-cur)/restday();
 }
