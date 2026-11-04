@@ -140,4 +140,18 @@ select文
 選択できる
 getHiraganaを改造して
 増加すると
+
+keyclick_sorted.json は
+text は文字列
+time はutcのmsec 
+の配列です.
+これをよんで
+textの多かった順rankingを
+頻度とともに
+csvに保存し
+月ごとの件数をグラフに保存する
+プログラムをpythonでかいて
+このfolderに保存してください
+
+
 */

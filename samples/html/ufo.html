@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>UFO Sound</title>
+<style>
+body{
+    font-family:sans-serif;
+    background:#1b1b28;
+    color:#e8e8f0;
+    margin:0;
+    padding:20px;
+}
+h1{
+    font-size:20px;
+    margin:0 0 16px;
+}
+.panel{
+    background:#26263a;
+    border:1px solid #4a4a6a;
+    border-radius:8px;
+    padding:16px 20px;
+    max-width:520px;
+}
+.row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:10px 0;
+}
+.row label{
+    width:150px;
+    flex:none;
+    font-size:14px;
+}
+.row input[type="range"]{
+    flex:1;
+}
+.row .value{
+    width:70px;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    font-size:14px;
+}
+.row select{
+    font-size:14px;
+    padding:2px 6px;
+}
+canvas{
+    display:block;
+    background:#14141f;
+    border:1px solid #4a4a6a;
+    border-radius:4px;
+    margin-top:16px;
+}
+button{
+    margin-top:16px;
+    padding:8px 24px;
+    font-size:16px;
+    background:#3d6cff;
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+button.stop{
+    background:#c94a4a;
+}
+</style>
+</head>
+<body>
+
+<h1>UFOサウンド生成（Web Audio）</h1>
+
+<div class="panel">
+  <div class="row">
+    <label for="minf">最小周波数 (Hz)</label>
+    <input type="range" id="minf" min="20" max="2000" step="1" value="120">
+    <span class="value" id="minfv">120</span>
+  </div>
+  <div class="row">
+    <label for="maxf">最大周波数 (Hz)</label>
+    <input type="range" id="maxf" min="20" max="8000" step="1" value="1400">
+    <span class="value" id="maxfv">1400</span>
+  </div>
+  <div class="row">
+    <label for="period">期間 t (秒)</label>
+    <input type="range" id="period" min="0.005" max="0.1" step="0.001" value="1">
+    <span class="value" id="periodv">1.00</span>
+  </div>
+  <div class="row">
+    <label for="wave">音色</label>
+    <select id="wave">
+      <option value="sine">sine</option>
+      <option value="square">square</option>
+      <option value="sawtooth">sawtooth</option>
+      <option value="triangle">triangle</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="volume">音量</label>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="0.3">
+    <span class="value" id="volumev">0.30</span>
+  </div>
+  <div class="row">
+    <label for="vsync">Use vsync</label>
+    <input type="checkbox" id="vsync" min="0" max="1" step="0.01" value="0.3">
+    
+  </div>
+
+  <canvas id="plot" width="480" height="140"></canvas><br>
+  <button id="toggle">再生</button>
+</div>
+
+<script>
+const minf = document.getElementById("minf");
+const maxf = document.getElementById("maxf");
+const period = document.getElementById("period");
+const wave = document.getElementById("wave");
+const volume = document.getElementById("volume");
+const toggle = document.getElementById("toggle");
+const plot = document.getElementById("plot");
+const pctx = plot.getContext("2d");
+const vsync = document.getElementById("vsync");
+
+let ctx = null;
+let osc = null;
+let gain = null;
+let playing = false;
+let timer = null;
+
+function state(){
+    return {
+        min: Number(minf.value),
+        max: Number(maxf.value),
+        t: Number(period.value),
+        wave: wave.value,
+        vol: Number(volume.value),
+    };
+}
+
+function drawPlot(){
+    const s = state();
+    const w = plot.width;
+    const h = plot.height;
+    const pad = 24;
+    const lo = Math.min(s.min, s.max);
+    const hi = Math.max(s.min, s.max);
+    const span = Math.max(1, hi - lo);
+
+    pctx.clearRect(0, 0, w, h);
+
+    pctx.strokeStyle = "#3a3a55";
+    pctx.lineWidth = 1;
+    pctx.beginPath();
+    pctx.moveTo(pad, pad / 2);
+    pctx.lineTo(pad, h - pad);
+    pctx.lineTo(w - pad / 2, h - pad);
+    pctx.stroke();
+
+    pctx.fillStyle = "#8a8aa8";
+    pctx.font = "11px sans-serif";
+    pctx.fillText(hi + " Hz", 2, pad / 2 + 4);
+    pctx.fillText(lo + " Hz", 2, h - pad + 4);
+    pctx.fillText("0", pad - 2, h - pad + 16);
+    pctx.fillText(s.t + "s", w / 2, h - pad + 16);
+    pctx.fillText(2 * s.t + "s", w - pad - 10, h - pad + 16);
+
+    const x0 = pad;
+    const x1 = w - pad / 2;
+    const y0 = h - pad;
+    const y1 = pad / 2;
+    const y = (f) => y0 - ((f - lo) / span) * (y0 - y1);
+    const xm = (x0 + x1) / 2;
+
+    pctx.strokeStyle = "#66d0ff";
+    pctx.lineWidth = 2;
+    pctx.beginPath();
+    pctx.moveTo(x0, y(s.min));
+    pctx.lineTo(xm, y(s.max));
+    pctx.lineTo(x1, y(s.min));
+    pctx.stroke();
+}
+
+function schedule(){
+    if(!playing) return;
+    const s = state();
+    const now = ctx.currentTime;
+    const f = osc.frequency;
+    const a = Math.min(s.min, s.max);
+    const b = Math.max(s.min, s.max);
+
+    f.cancelScheduledValues(now);
+    f.setValueAtTime(a, now);
+    if(vsync.checked){
+      //Use setValueAtTime by every 1/60 sec
+      //instead of linearRampToValueAtTime
+      const step = 1 / 60;
+      const period = 2 * s.t;
+      const n = Math.max(1, Math.round(period / step));
+      for(let i = 0; i <= n; i++){
+        const t = i * step;
+        // triangle wave: a -> b over s.t, then b -> a over s.t
+        const p = t <= s.t ? t / s.t : (period - t) / s.t;
+        const v = a + (b - a) * Math.max(0, Math.min(1, p));
+        f.setValueAtTime(v, now + t);
+      }
+      // make sure the sweep ends exactly at the start value
+      f.setValueAtTime(a, now + period);
+    }else{
+      f.linearRampToValueAtTime(b, now + s.t);
+      f.linearRampToValueAtTime(a, now + 2 * s.t);
+    }
+    timer = setTimeout(schedule, 2 * s.t * 1000);
+}
+
+async function start(){
+    if(!ctx){
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        gain = ctx.createGain();
+        gain.connect(ctx.destination);
+    }
+    await ctx.resume();
+
+    const s = state();
+    osc = ctx.createOscillator();
+    osc.type = s.wave;
+    osc.connect(gain);
+    gain.gain.setValueAtTime(s.vol, ctx.currentTime);
+    osc.start();
+
+    playing = true;
+    toggle.textContent = "停止";
+    toggle.classList.add("stop");
+    schedule();
+}
+
+function stop(){
+    playing = false;
+    if(timer){
+        clearTimeout(timer);
+        timer = null;
+    }
+    if(osc){
+        const t = ctx.currentTime;
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setValueAtTime(gain.gain.value, t);
+        gain.gain.linearRampToValueAtTime(0, t + 0.03);
+        osc.stop(t + 0.05);
+        osc = null;
+    }
+    toggle.textContent = "再生";
+    toggle.classList.remove("stop");
+}
+
+function updateLabels(){
+    document.getElementById("minfv").textContent = minf.value;
+    document.getElementById("maxfv").textContent = maxf.value;
+    document.getElementById("periodv").textContent =
+        Number(period.value).toFixed(2);
+    document.getElementById("volumev").textContent =
+        Number(volume.value).toFixed(2);
+    drawPlot();
+}
+
+for(const el of [minf, maxf, period, volume]){
+    el.addEventListener("input", updateLabels);
+}
+wave.addEventListener("change", () => {
+    if(osc) osc.type = wave.value;
+});
+volume.addEventListener("input", () => {
+    if(gain && playing){
+        gain.gain.setTargetAtTime(
+            Number(volume.value), ctx.currentTime, 0.02
+        );
+    }
+});
+toggle.addEventListener("click", () => {
+    if(playing) stop();
+    else start();
+});
+
+updateLabels();
+</script>
+
+</body>
+</html>
