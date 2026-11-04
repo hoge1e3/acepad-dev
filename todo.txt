@@ -26,7 +26,7 @@ ok @hoge1e3/workarea
      if commit, log.txt is regarded as "NEWER" version.
 ok sbin/tmp/arc
 bauth copy console
- editor
+ ok-byai editor
 import symlink package fail
 romaji
  input japanese
