@@ -1,0 +1,61 @@
+//import * as cnt from "@hoge1e3/counter";
+x=y=16;
+/*fillStyle="white";
+radius=20;*/
+p=0;
+new Player{x:$screenWidth/2,y:0};
+$Screen.setBGColor("skyblue");
+c=-100;
+ord=0;
+for(let i=16;i<$screenWidth;i+=32){
+    new Cac{x:i,y:$screenHeight-16};
+}
+while(x<2000) {
+    c+=40;
+  /*if (getkey("right")) x+=2;
+  //x=$mouseX;
+  y+=$touches[0].vy; /;
+  radius=16+cos($frameCount*10)*3;
+  if(c>y){
+    c=-100;
+    new Bullet{x,y};
+  }*/
+    if($frameCount%80==0){
+        ord++;
+        new Enemy{x:$screenWidth,
+            y:rnd($screenHeight/3*2,
+        $screenHeight-160),ord};
+    } 
+    update();
+}
+
+mesg=`Score ${$score}`;
+/*new Button{top:$screenHeight-150, text:"Hard",
+    onClick:\{$hard=1;
+    loadPage(Main);},fillStyle="orange",
+    key:"h",
+};*/
+//$sound.stopBGM();
+new Button{top:$screenHeight-100, text:"Replay",
+    onClick:\{$hard=0;
+    loadPage(Title);},
+    key:"space",
+};
+btn=new Button{top:$screenHeight-200, text:"Share",
+    onClick:\{tweet();},
+    key:"s",
+};
+\dying(d) {
+    let vy=-8;
+    while (!d.screenOut()){
+        d.y+=vy;
+        vy+=0.5;
+        update();
+    }
+    d.die();
+}
+\tweet() {
+    btn.die();
+    //let mesg="";
+    $WebPage.openSharePost(`【${$title}】 ${mesg}`, $url, "ahoge,tonyu2");
+}

@@ -1,0 +1,111 @@
+/*width=height=25;
+fillStyle="black";*/
+clu=this;
+vy=0;rndFloat(-10,10);
+vx=0;
+p=1;
+fl=rnd()*0.2;
+tx=rnd(16,$screenHeight-16);
+x=(tx<$screenHeight/2?0:$screenHeight);
+while(true){
+    drawText(x,y,this+"","black");
+    if(tx){
+        x+=sgn(tx-x)*5;
+        if(abs(x-tx)<10)tx=null;
+    }
+    y-=fl;
+    if(pa){
+        x=pa.x+ox;
+        y=pa.y+oy;
+        if(rnd(60)==0){
+            e=crs();
+            if(e){
+                x+=(x-e.x)/5;
+                y+=(y-e.y)/5;
+                reloc();
+            }
+        }
+        if(pa.clu!=clu){
+          clu=pa.clu;
+            //print(1,this,clu);
+            //stick(clu.clu);
+            //print(2,this,clu);
+        }
+    }else if(mv){ 
+        x+=vx;y+=vy;
+        vx*=0.9;
+        vy*=0.9;
+    }
+    if(mv||rnd(30)==0){
+        e=cr();
+        if(e){
+            stick(e);
+        }
+    }
+    if(crashTo(Cac)){
+      clu.die ();
+    }
+    if(clu.isDead()){
+      
+        die();
+    }
+    if(x<0){
+      clu.x++;
+    }
+    if(x>$screenWidth){
+      clu.x--;
+    }
+    b=crashTo(Bullet);
+    if(b){
+        b.die();
+        die ();
+    }
+  /*vy+=0.5;
+  y+=vy;
+  c=clamped(y,0,$screenHeight);
+  y+=c;
+  if(c)vy*=-1;*/
+    update();
+}
+function mv{
+    return dist(clu.vx,clu.vy)>1;
+}
+function acc(x,y){
+    if(clu.ord<ord)return clu.acc(x,y);
+    //print("acc",ord,x,y);
+    vx=x*0.3;
+    vy=y*0.3;
+  
+}
+function stick(to){
+    if(ord<to.ord){
+        to.vx=vx;to.vy=vy;
+        return to.stick(this);
+    }
+    pa=to;
+    //print("st",ord,to.ord,vx,vy);
+    clu=(to);
+    reloc();
+    clu.vx=vx;
+    clu.vy=vy;
+    vx=vy=0;
+    alpha=128;
+  
+}
+function reloc(){
+    ox=x-pa.x;
+    oy=y-pa.y;
+  
+}
+function cr(){
+    return allCrash(Enemy).filter(
+    (e)=>e.clu!=clu)[0];
+}
+function crs(){
+    return allCrash(Enemy).filter(
+    (e)=>e.clu==clu)[0];
+}
+function toString(){
+    return `${ord}(${clu.ord})`;
+
+}

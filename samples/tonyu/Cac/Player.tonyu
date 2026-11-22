@@ -1,0 +1,16 @@
+
+a=new APad;
+p=$pat_h;
+vy=0;
+while(true){
+    x+=a.vx*5;
+    y+=vy;
+    vy+=0.1;
+    vy*=0.95;
+    e=crashTo(Enemy);
+    if(e){
+        e.acc(e.x-x,e.y-y);
+        vy=-8;
+    }
+    update();
+}
