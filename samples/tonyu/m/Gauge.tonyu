@@ -1,0 +1,19 @@
+
+
+text="";
+x=$screenWidth/2;
+y=30;
+size=20;
+
+g=[];
+while(true) {
+    c=floor($time/(60*10));
+    //if (c==0) {text="";break;}
+    for (let e of g) e.die();
+    g=[];
+    for (let i=0;i<=c;i++) {
+        g.push(new Actor{x:x-8*8+i*10,y:y,p:$pat_gauge,layer:$frontLayer});
+    }
+    //text="|".repeat(c+1);
+    update();
+}

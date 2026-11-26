@@ -1,0 +1,8 @@
+radius=0;
+fillStyle=`hsl(${rnd(45)},100%,50%)`;
+for (let i=0;i<15;i++) {
+    radius+=4;
+    alpha-=(255/30);
+    update();
+}
+die();

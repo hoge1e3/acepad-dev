@@ -1,0 +1,11 @@
+$score+=pnt;
+size=floor(20*(1+pnt/5000));
+text=pnt;
+//print(size);
+fillStyle="yellow";
+while(true) {
+    if (screenOut())die();
+    y-=4;
+    x+=12;
+    update();
+}

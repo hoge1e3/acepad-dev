@@ -7,6 +7,9 @@
     },
     "defaultSuperClass":"kernel.Actor",
     "dependingProjects":[
+      {"namespace":"kernel"}
+    ],
+    "dependingProjects2":[
       {"npm":"tonyu2-kernel"}
     ]
   },

@@ -1,0 +1,144 @@
+
+\draw(ctx) {
+    if (jp) {
+        ctx.save();
+        ctx.globalAlpha=0.5;
+        ctx.fillStyle="gray";
+        ctx.beginPath();
+        //(x, y, radiusX, radiusY, rotation, startAngle, endAngle)
+        ctx.ellipse(x,y+16,jp.h*0.5,jp.h*0.2,0,   0,  6.28);
+        ctx.fill();
+        ctx.restore();
+        y-=jp.h;
+        if (skebo){
+            skeboSpr.x=x;
+            skeboSpr.y=y+16;
+            skeboSpr.draw(ctx);
+            skeboSpr.y=-1000;
+        }
+        super.draw(ctx);
+        y+=jp.h;
+    } else {
+        if (skebo){
+            skeboSpr.x=x;
+            skeboSpr.y=y+16;
+            skeboSpr.draw(ctx);
+            skeboSpr.y=-1000;
+        }
+        super.draw(ctx);
+    }
+}
+x=y=200;
+p=$pat_neko+3;
+zOrder=-10;
+a=new APad;
+jb=new Button{key:"z",text:"z",left:$screenWidth-50,top:$screenHeight-50,
+width:50,height:50};
+vx=0;
+jp=null;
+kickc=0;
+//skebo=1;
+skeboSpr=new Actor{x:0,y:-1000,p:$pat_skebo,zOrder:-10};
+ani={ps:[$pat_neko+3, $pat_neko+4], i:0, c:0};
+while(true) {
+    vx+=a.vx*0.1;
+    x+=vx;
+    vx*=0.99*(slow?0.7:1);
+    y+=a.vy*(jp?2:6)*(slow?0.5:1);
+    y=clamp(y,$course.ymin, $course.ymax);
+    if (x<$course.x) x=$course.x;
+    if (!jp){
+        slow=false;
+        y+=16;
+        for (let r of allWithin(Road,20)) {
+            if (r.p==$slow) slow=true;
+            /*if (r.p==$jump) jp={
+                vh:20, h=0, high:true
+            };*/
+        }
+        for (let r of allWithin(Road,30)) {
+            if (r.p==$jump && !jp) {
+                new Point{pnt:500,x,y};
+                jp={
+                    vh:20, h=0, high:true
+                };
+                slow=false;
+                parallel(biyon,r);
+                $sound.playSE($se_bigjump);
+            }
+            if (r.p==$goal) {
+                $goaled=true;
+            }
+                
+        }
+        y-=16;
+        
+        if (skebo) slow=false;
+        if (!slow && jb.clicked==1) {
+            $sound.playSE($se_jump);
+            jp={h:0, vh:8};
+        }
+    } else  {
+        for (let r of allWithin(Road,30)) {
+            if (r.p==$goal) {
+                $goaled=true;
+            }
+            
+        }
+        jp.h+=jp.vh;
+        jp.vh-=0.5;
+        if (jp.h<0) jp=null;
+    }
+    p=ani.ps[ani.i];
+    ani.c-=abs(vx)*0.1;
+    if (ani.c<0) {
+        ani.i=(ani.i+1)%ani.ps.length;
+        ani.c=1;
+    }    
+    if (skebo) p=$pat_neko;
+    can=crashTo(Can);
+    if (!jp &&  can && !can.kicked) {
+        if (!inv){
+            $sound.playSE($se_press);
+            skebo=0;
+            rotation=-90;
+            scaleX=1;
+            scaleY=2;
+            p=$pat_neko+8;
+        
+            updateEx(60);
+            rotation=0;
+            scaleX=1;
+            scaleY=1;
+            vx=0;
+        } else {
+            $sound.playSE($se_kick) {rate: 1+kickc*0.1};
+            kickc++;
+            new Point{x,y,pnt:100*kickc};
+            can.kick();
+        }
+    }
+    if (!inv) kickc=0;
+    if(getkey("q")==1){$time+=600;x+=500;}
+    update();
+    
+}
+/*
+;1-2[@label0]
+1[t200]
+;1[@1 v6 l64    o2 ps0cdefgab>>ps5c1]
+;1[@0 v6 l64 o4 ps0 efv5gab>v4cdefgv3ab>cv2def]
+;1[@11 v6 l64 <c>>cba+ag+gf+fe1]
+;1[@0 ps30 l12 g>d]
+1[ps20 l16eg>c]
+;1-2[@jump0]
+*/
+\biyon(r){
+    let base=r.rotation;
+    let amp=10;
+    for (let i=0;i<90*60;i+=90) {
+        r.rotation=base+sin(i)*amp;
+        amp*=0.95;
+        update();
+    }
+}

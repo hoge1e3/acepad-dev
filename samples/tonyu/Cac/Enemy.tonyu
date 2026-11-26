@@ -4,11 +4,19 @@ clu=this;
 vy=0;rndFloat(-10,10);
 vx=0;
 p=1;
+\diep(){
+  if(isDead())return ;
+  $ren++;
+  ren=floor($ren);
+  new Po{x,y};
+  die();
+};
+new Fri{pa:this};
 fl=rnd()*0.2;
-tx=rnd(16,$screenHeight-16);
-x=(tx<$screenHeight/2?0:$screenHeight);
+//tx=rnd(16,$screenHeight-16);
+//x=(tx<$screenHeight/2?0:$screenHeight);
 while(true){
-    drawText(x,y,this+"","black");
+    //drawText(x,y,this+"","black");
     if(tx){
         x+=sgn(tx-x)*5;
         if(abs(x-tx)<10)tx=null;
@@ -43,11 +51,11 @@ while(true){
         }
     }
     if(crashTo(Cac)){
-      clu.die ();
+      clu.diep ();
     }
     if(clu.isDead()){
       
-        die();
+        diep();
     }
     if(x<0){
       clu.x++;
@@ -89,7 +97,7 @@ function stick(to){
     clu.vx=vx;
     clu.vy=vy;
     vx=vy=0;
-    alpha=128;
+    //alpha=128;
   
 }
 function reloc(){

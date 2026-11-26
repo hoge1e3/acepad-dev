@@ -1,0 +1,19 @@
+p=$pat_skebo;
+zOrder=-100;
+while(!screenOut()) {
+    if (!trans&& crashTo($runner)) {
+        if ($runner.skebo) {
+            new Point{pnt:5000,x,y};
+            let pp=$runner.position.clone();
+            $runner.position.set(position);
+            position.set(pp);
+            trans=1;
+        } else {
+            new Point{pnt:100,x,y};
+            $runner.skebo=1;
+            break;
+        }
+    }
+    update();
+}
+die();

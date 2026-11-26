@@ -1,0 +1,11 @@
+p=$pat_h;
+rotation=90;
+updateEx(60);
+
+for(let i=0;i<60;i++){
+  y++;
+  rotation+=90;
+  update();
+}
+updateEx(60);
+die();

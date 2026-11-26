@@ -2,20 +2,30 @@
   "images":[
     {
       "name":"$pat_base",
-      "url":"./images/base.png","pwidth":32,"pheight":32
+      "url":"ls:images/base.png","pwidth":32,"pheight":32
     },
     {
       "name":"$pat_e",
-      "url":"./images/e.png","pwidth":32,"pheight":32
+      "url":"ls:images/e.png","pwidth":32,"pheight":32
     },
     {
       "name":"$pat_h",
-      "url":"./images/h.png","pwidth":32,"pheight":32
+      "url":"ls:images/h.png","pwidth":32,"pheight":32
+    },
+    {
+      "name":"$pat_po",
+      "url":"ls:images/po.png","pwidth":32,"pheight":32
     },
     {
       "name":"$pat_c",
-      "url":"./images/cac.png","pwidth":32,"pheight":32
+      "url":"ls:images/cac.png","pwidth":32,"pheight":32
     }
   ],
-  "sounds":[]
+  "sounds":[
+    {
+      "name":"$se_jp",
+      "url":"ls:sounds/jp.mzo","pwidth":32,"pheight":32
+    }
+    
+    ]
 }

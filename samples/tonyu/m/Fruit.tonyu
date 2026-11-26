@@ -1,0 +1,13 @@
+p=$pat_neko+30+rnd(10);
+$level++;
+while(!screenOut()) {
+    if (crashTo($runner) && !$runner.jp) {
+        $time+=20*60;
+        $sound.playSE($se_get);
+        new Point{pnt:200,x,y};
+        //$level++;
+        break;
+    }
+    update();
+}
+die();

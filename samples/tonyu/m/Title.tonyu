@@ -1,0 +1,43 @@
+
+/*$rg=300;
+$rw=2000;
+$pitchz=200;
+$rh=10;
+$roadn=10;
+$sectionLen=20000;
+panel=new Panel;
+panel.resize($rw,$rh);
+panel.fillStyle="#0c0";
+panel.fillRect(0,0,panel.width,panel.height);*/
+//$Screen.resize(512,384);
+$Screen.setBGColor("#004");
+//panel.fillStyle="gray";
+//panel.fillRect(panel.width/4,0,panel.width/2,panel.height);
+$title="Crystal Cross";
+$url="https://www.tonyu.jp/project/viewProject.cgi?mainkey=991&";
+//https://www.tonyu.jp/project/viewProject.cgi?mainkey=1984&";
+//$road=panel.addPattern(0,0,panel.width,panel.height);
+
+$problem="にほんでいちばんは〇である";
+$ans="〇";
+
+base=350;
+//t=new Actor3D{x:0, y:-200, z:base+360*2, p:$pat_ajo+0};
+new Label{x:256,y:100, text=$title,size:25};
+new Label{x:256,y:50, text="第５０回あほげー"};
+b=new Button{top:200, text:"start",key:"space"};
+update();
+//panel.alpha=1;
+i=0;
+while(b.clicked!=1) {
+/*    if (t.z>=base){
+        t.scaleY=cos(i)||0.001;
+        i+=3;
+        t.z-=3;
+}*/
+    update();
+}
+
+
+
+loadPage(Course);

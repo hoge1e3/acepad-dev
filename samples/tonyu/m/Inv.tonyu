@@ -1,0 +1,28 @@
+p=$pat_neko+60;
+zOrder=-100;
+scaleX=1;
+while(!screenOut()) {
+    if (crashTo($runner)) {
+        activate();
+        break;
+    }
+    update();
+}
+die();
+\activate() {
+    $player.inv=this;
+    $sound.playBGM($se_inv);
+    for (let i=0;i<600;i++) {
+        position.addX($player.position.sub(position).add(-16,-16).mul(0.5));
+        p=$pat_neko+60+floor(i%4/2);
+        update();
+    }
+    if(!$goaled)$sound.playBGM($se_Fanfare);
+    while(true) {
+        if (screenOut()) break;
+        x+=12;
+        y-=4;
+        update();
+    }
+    $player.inv=null;
+}

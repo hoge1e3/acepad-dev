@@ -1,0 +1,22 @@
+p=$pat_q;
+zOrder=-100;
+alpha=200;
+while(true) {
+    if (x<$course.x) die();
+    x-=2;
+    if (kicked) _kick();
+    //p=$can+7-(floor($frameCount/10)&7);
+    update();    
+}
+\kick(){kicked=true;}
+\_kick() {
+    vy=0;
+    while(true){
+        x+=12;
+        if(screenOut())die();
+        rotation+=30;
+        y+=vy;
+        vy+=1;
+        update();
+    }
+}

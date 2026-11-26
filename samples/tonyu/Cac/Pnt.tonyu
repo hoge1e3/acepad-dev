@@ -1,0 +1,10 @@
+$score+=pn;
+size=(abs(pn)/100)+20;
+text=pn;
+if(pn<0)fillStyle="red";
+for(let i=0;i<60;i++){
+  y--;
+  update();
+}
+updateEx(60);
+die();

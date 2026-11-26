@@ -1,0 +1,178 @@
+/*
+2,3[v8(r4r8)4]
+3[@dt10]
+;012345012345 012345012345
+1-3[@label0]
+1[v8 l16o3@1(d^^d^^c^^c^^<b^^b^^a^^a^^)4]
+;            012345012345 012345012345
+2,3[ @11 pa1 ps10  l16 
+        a^^b^>c r^^r^^  < a^^b^>c  rc<a^>c  d^^d^^c^^ <arrr rrrrrr  (r)6 ]
+;       012345  012345    012345   01 23 4  501234501  2345 012345  012345
+2,3[      g^^a^^  b^^^^^ a^^g^^ arre^f ^^^^^^ ^^^^^^]                 
+;       012345  012345 012345 012345 012345 012345
+1-3[@jump0]
+;3[@95 v8 l16ps20(crc>ccc)8]
+;2[l16efg>c4]
+  
+*/
+x=0;
+j=-192;
+$course=this;
+$score=0;
+$player=$runner=new Runner;
+ymin=128;
+$row=7;
+ymax=128+32*$row;
+$level=1;
+fruitp=25;
+fruitc=fruitp;
+$time=10*10*60;
+
+//$time=60;
+$sound.playBGM($se_Fanfare);
+new Gauge{layer:$frontLayer};
+new Label{template:"Score $score",x:100,y:20, size:20};
+$distMax=50000;
+$goaled=false;
+new Tg;
+$rush=0;
+gl=new Actor{x:$screenWidth/2, y:$screenHeight-50, height:3, width:$screenWidth,fillStyle:"white",layer:$frontLayer};
+gp=new Actor{x:0,y:gl.y-16,p:$pat_neko,layer:$frontLayer};
+while(true) {
+    gp.x=(x/$distMax)*$screenWidth;
+    
+    if (x+$screenWidth+48>j){
+        for(let i=0;i<$row;i++) {
+        //for (let j=0;j<8;j++) {
+            let rp=$norm;
+            if (rnd(150)<$level) rp=$slow;
+            if (jpc && rnd(10)<1) {rp=$jump;jpc=0;}
+            if (x>$distMax&&!goalShown) {
+                rp=$goal;
+            }
+            new Road{x:j+i*32,y:i*32+ymin+32,p:rp,zOrder:10,rotation:rp==$jump?-10:0};
+        //}
+        }
+        if (x>$distMax)goalShown=true;
+
+        fruitc--;
+        if (fruitc<0) {
+            jpc=1;egc=1;
+            new Fruit{x:x+$screenWidth, y:rnd(ymin,ymax)};
+            fruitc=fruitp;
+        }
+        if ($rush&&!goalShown&&$player.inv){
+            for (let i=0 ;i<$row;i++){
+                new Can{x:x+$screenWidth+i*32, y:ymin+i*32};
+            }
+        } else if( rnd(100)<$level+5) {
+            new Can{x:x+$screenWidth, y:rnd(ymin,ymax)};
+        }
+        if (egc && rnd(10)<1) {
+            egc=0;
+            new Egg{x:x+$screenWidth, y:rnd(ymin,ymax)};
+        }
+        for (let r of all(Road)){
+            if (r.x<x-32)r.die();
+        }
+        j+=64;
+    }
+    myx=(x+$screenWidth/2);
+    tgx=$runner.x+$runner.vx*22;
+    if (tgx-myx>0) {
+        x+=(tgx-myx);
+    }
+    $Screen.scrollTo(x,0);
+    $time-=3;
+    if ($time<0||$goaled) break;
+    if ($time<30*60) {
+        if (rnd($time+30)<30) {
+            new Explosion{layer:$frontLayer, 
+            x:rnd($screenWidth),y:rnd($screenHeight)};
+        }
+    }
+    //x++;
+    update();
+}
+/*
+1[@1 l64 o7 (abfgefgcebgdefgdc)3]
+2[@1 l64 o2 (gfdgefdbgcffgedeb)3]
+1-2[r2]
+1[@0o4    l16 <b>b^^ argr frd> c4]
+2[@0o4<_g l16 <b>b^^ argr frd> c<<dd-c<bb-a4 ]
+*/
+if (!$goaled){
+    $sound.stopBGM();
+    for (let o of all()) {
+        if (o is Road) continue;
+        o.die();
+    }
+/*
+;1-2[@label0]
+1[t120]
+2[@dt10]
+1-2[v8]
+1[@11 l16 d^ef^gf^ed^c @0 >brga>c1 ]
+2[@11 l16 d^ef^gf^ed^c @0@dt0 _g brga>c1 ]
+;1-2[@jump0]
+*/
+    d=new Actor{x:$player.x, y:$player.y,p:$player.p};
+    updateEx(60);
+    $sound.playBGM($se_gov);
+    d.p=$pat_neko+8;
+    d.rotation=30;
+    for (let i=0;i<100;i++) {
+        d.x=$player.x+rnd(-5,5);
+        d.y=$player.y+rnd(-5,5)-32;
+    //drawLine(0,0,255,255,"yellow");
+        for (let j=0;j<4;j++){
+            drawLine(d.x+rnd(-64,64), d.y+rnd(-64,64), 
+            d.x+rnd(-64,64), d.y+rnd(-64,64), "yellow",-100);
+        }
+        update();
+    }
+    updateEx(60);
+    d.rotation=0;
+    parallel(dying,d);
+    new Label{x:$screenWidth/2, y:$screenHeight/2-100, size:30, text:"Game Over"};
+} else {
+    $sound.playBGM($se_goal);
+    new Label{x:$screenWidth/2, y:$screenHeight/2-100, size:30, text:"GOUL!!"};
+    updateEx(120);
+    while($time>0) {
+        $time-=600;
+        $sound.playSE($se_kick);
+        $score+=2000;
+        updateEx(10);
+    }
+}
+mesg=`Score ${$score}`;
+/*new Button{top:$screenHeight-150, text:"Hard",
+    onClick:\{$hard=1;
+    loadPage(Main);},fillStyle="orange",
+    key:"h",
+};*/
+//$sound.stopBGM();
+new Button{top:$screenHeight-100, text:"Replay",
+    onClick:\{$hard=0;
+    loadPage(Title);},
+    key:"space",
+};
+btn=new Button{top:$screenHeight-200, text:"Share",
+    onClick:\{tweet();},
+    key:"s",
+};
+\dying(d) {
+    let vy=-8;
+    while (!d.screenOut()){
+        d.y+=vy;
+        vy+=0.5;
+        update();
+    }
+    d.die();
+}
+\tweet() {
+    btn.die();
+    //let mesg="";
+    $WebPage.openSharePost(`【${$title}】 ${mesg}`, $url, "ahoge,tonyu2");
+}

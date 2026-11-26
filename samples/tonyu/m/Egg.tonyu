@@ -1,0 +1,39 @@
+radius=16;
+scaleX=1.5;scaleY=1;
+fillStyle="white";
+while(true) {
+    if (screenOut()) die();
+    if (crashTo($player)) break;
+    update();
+}
+vy=-4;
+while(vy<3) {
+    x+=12;
+    y+=vy;
+    vy+=0.5;
+    update();
+}
+/*
+1-2[@label0]
+1[t150]
+1[@11v6 l16    o5 cdecrcdeargargfed 
+                  cdecrcdegefedcdef ]
+2[@11v6 l16 _g o4 cdecrcdeargargfed 
+                  cdecrcdegefedcdef]
+
+1-2[@jump0]
+*/
+if(vend){
+    new Inv{x,y};
+    new Skebo{x:x+50,y};
+}else if ($player.inv){ 
+    new Skebo{x,y};
+} else {
+    if (rnd(2)==0) {
+        new Skebo{x,y};
+    } else{
+        new Inv{x,y};
+
+    }
+}
+die();

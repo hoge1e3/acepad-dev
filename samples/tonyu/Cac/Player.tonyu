@@ -4,13 +4,22 @@ p=$pat_h;
 vy=0;
 while(true){
     x+=a.vx*5;
+    x=clamp(x,0,$screenWidth);
     y+=vy;
+    if(a.vy>0){
+      vy+=a.vy*0.3;
+    }
     vy+=0.1;
     vy*=0.95;
     e=crashTo(Enemy);
     if(e){
         e.acc(e.x-x,e.y-y);
         vy=-8;
+        //$sound.playSE($se_jp);
+    }
+    if(crashTo(Cac)){
+      die();
+      new Yar{x,y};
     }
     update();
 }

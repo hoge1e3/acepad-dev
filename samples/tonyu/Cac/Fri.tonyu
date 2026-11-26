@@ -1,0 +1,44 @@
+p=$pat_h;
+scaleX=0.5;
+while(!pa.isDead()){
+  if($frameCount%60==0){
+    rotation+=rnd(90)+30;
+  }
+  position.set(pa.position);
+  update();
+}
+scaleX=1;
+vx=rndFloat(-3,3);
+vy=-10;
+ren=pa.ren;
+new Pnt{x,y,pn:ren*100};
+while(true){
+  if($frameCount%4==0){
+    rotation+=90;
+  }
+  x+=vx;
+  y+=vy;
+  vy+=0.05;
+  vy*=0.99;
+  vy=clamp(vy,-10,2/ren);
+      if(x<0){
+      vx=abs(vx);
+    }
+    if(x>$screenWidth){
+      vx=-abs(vx);;
+    }
+  if(crashTo(Cac)){
+          die();
+      new Yar{x,y};
+    new Pnt{x,y,pn:-500};
+    die();
+  }
+  if(vy>0&&crashTo(Player)){
+    new Pnt{x,y,pn:ren*100};
+    //point
+    die();
+  }
+  update();
+}
+
+

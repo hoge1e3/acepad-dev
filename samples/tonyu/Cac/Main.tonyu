@@ -2,15 +2,22 @@
 x=y=16;
 /*fillStyle="white";
 radius=20;*/
-p=0;
-new Player{x:$screenWidth/2,y:0};
-$Screen.setBGColor("skyblue");
+p=-1;
+$p=new Player{x:$screenWidth/2,y:0};
+$Screen.setBGColor("#08f");
 c=-100;
 ord=0;
+$score=0;$time=60;
+new Label{
+  template:"Score $score Time=$time",
+  size:30,
+  x:300,y:50,fillStyle:"black",
+};
 for(let i=16;i<$screenWidth;i+=32){
     new Cac{x:i,y:$screenHeight-16};
 }
-while(x<2000) {
+$ren=0;
+while($time>=0&&!$p.isDead()) {
     c+=40;
   /*if (getkey("right")) x+=2;
   //x=$mouseX;
@@ -20,11 +27,28 @@ while(x<2000) {
     c=-100;
     new Bullet{x,y};
   }*/
-    if($frameCount%80==0){
+  $ren*=0.9;
+    if($frameCount%60==59){
+      $time--;
+    }
+    if($frameCount%60==0){
         ord++;
-        new Enemy{x:$screenWidth,
-            y:rnd($screenHeight/3*2,
+      if($p.x<$screenWidth/2){
+        new Enemy{
+          tx:rnd($screenWidth/2,
+          $screenWidth-16),
+          x:$screenWidth,
+          y:rnd($screenHeight/3*2,
         $screenHeight-160),ord};
+      }else{
+        new Enemy{
+          x:0,
+          tx:rnd(16,
+          $screenWidth/2),
+          y:rnd($screenHeight/3*2,
+        $screenHeight-160),ord};
+        
+      }
     } 
     update();
 }
