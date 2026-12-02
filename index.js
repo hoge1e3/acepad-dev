@@ -19,7 +19,7 @@ export async function main(opt={}){
   setTimeout(()=>
   console.log("pNode.version",pNode.version),1500);
   if(opt.cmd){
-    sh.exec(opt.cmd);
+    sh.clone().exec(opt.cmd);
   }
   sh.try("remoteshell");
     //sh.try("wcart-menu");
